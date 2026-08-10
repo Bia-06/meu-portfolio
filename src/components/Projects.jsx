@@ -7,9 +7,28 @@ export default function Projects() {
   const { t, language } = useSettings();
   const [isVisible, setIsVisible] = useState(false);
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [projectsPerSlide, setProjectsPerSlide] = useState(3);
 
   useEffect(() => {
     setIsVisible(true);
+  }, []);
+
+  // Ajusta quantos cards aparecem por slide conforme o tamanho da tela
+  useEffect(() => {
+    const updatePerSlide = () => {
+      const width = window.innerWidth;
+      if (width < 768) {
+        setProjectsPerSlide(1);       // mobile: 1 card
+      } else if (width < 1024) {
+        setProjectsPerSlide(2);       // tablet: 2 cards
+      } else {
+        setProjectsPerSlide(3);       // desktop: 3 cards
+      }
+    };
+
+    updatePerSlide();
+    window.addEventListener('resize', updatePerSlide);
+    return () => window.removeEventListener('resize', updatePerSlide);
   }, []);
 
   const projectsData = [
@@ -17,25 +36,45 @@ export default function Projects() {
       ...t.projects.p1,
       technologies: ['React', 'Vite', 'JavaScript', 'Tailwind CSS', 'Supabase'],
       projectLink: 'https://www.gerenciadin.com.br/',
-      codeLink: 'https://github.com/Bia-06/GerenciaDin',
+      codeLink: '#',
       image: '/gerenciadin.png'
     },
     {
       ...t.projects.p2,
+      technologies: ['Next.js', 'TypeScript', 'Supabase', 'Tailwind CSS', 'PWA'],
+      projectLink: '#',
+      codeLink: '#',
+      image: '/amorimhub.png'
+    },
+    {
+      ...t.projects.p3,
+      technologies: ['React', 'Vite', 'JavaScript', 'Tailwind CSS', 'UX/UI Design'],
+      projectLink: 'https://contratamatch.com.br/',
+      codeLink: 'https://github.com/Bia-06/contrata-match',
+      image: '/contrata-match.png'
+    },
+    {
+      ...t.projects.p4,
+      technologies: ['React', 'Vite', 'Tailwind CSS', 'Supabase', 'PostgreSQL', 'Framer Motion', 'pnpm Monorepo', 'Vercel'],
+      projectLink: '#',
+      codeLink: '#',
+      image: '/bardoamorimfinal.png',
+      links: [
+        { name: 'Bar do Amorim (Marília)', url: 'https://bardoamorim.com.br/' },
+        { name: 'Bar do Amorim (Garça)', url: 'https://garca.bardoamorim.com.br' },
+        { name: 'Seu Batista', url: 'https://SEU-BATISTA-URL.vercel.app' },
+        { name: 'Seu Grego', url: null },
+      ]
+    },
+    {
+      ...t.projects.p5,
       technologies: ['React', 'Vite', 'TypeScript', 'Tailwind CSS', 'Radix UI'],
       projectLink: 'https://mypersonal-library.vercel.app/',
       codeLink: 'https://github.com/Bia-06/my-library-fixed',
       image: '/libraryfinal.png'
     },
     {
-      ...t.projects.p3,
-      technologies: ['React', 'PHP', 'MySQL', 'JavaScript', 'CSS'],
-      projectLink: 'https://bardoamorim.com.br/',
-      codeLink: 'https://github.com/Bia-06/bar-do-amorim',
-      image: '/bardoamorimfinal.jpg'
-    },
-    {
-      ...t.projects.p4,
+      ...t.projects.p6,
       technologies: ['Python'],
       projectLink: 'https://github.com/UNIVEM-BCC-BSI/CPLP',
       codeLink: 'https://github.com/UNIVEM-BCC-BSI/CPLP/blob/main/C%C3%B3digoFinal.py',
@@ -43,8 +82,14 @@ export default function Projects() {
     },
   ];
 
-  const projectsPerSlide = 3;
   const totalSlides = Math.ceil(projectsData.length / projectsPerSlide);
+
+  // Garante que o slide atual seja válido quando muda o nº de cards por slide
+  useEffect(() => {
+    if (currentSlide >= totalSlides) {
+      setCurrentSlide(Math.max(0, totalSlides - 1));
+    }
+  }, [totalSlides, currentSlide]);
 
   const nextSlide = () => {
     setCurrentSlide((prev) => (prev + 1) % totalSlides);
@@ -78,9 +123,9 @@ export default function Projects() {
   return (
     <section id="projects" className="relative py-20 bg-gradient-to-br from-white via-purple-50 to-pink-50 dark:from-gray-900 dark:via-purple-900/10 dark:to-pink-900/10 overflow-hidden">
       <FloatingParticles />
-      
+
       <div className="absolute inset-0 bg-gradient-to-r from-transparent via-purple-100/20 to-transparent dark:via-purple-900/5 animate-pulse-slow" />
-      
+
       <div className="container mx-auto px-6 relative z-10">
         <div className={`transition-all duration-1000 ${
           isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
@@ -97,45 +142,47 @@ export default function Projects() {
               <>
                 <button
                   onClick={prevSlide}
-                  className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 z-20 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-full p-3 shadow-lg hover:bg-white dark:hover:bg-gray-700 transition-all duration-300 hover:scale-110 border border-gray-200 dark:border-gray-600"
+                  className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-2 sm:-translate-x-4 z-20 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-full p-2 sm:p-3 shadow-lg hover:bg-white dark:hover:bg-gray-700 transition-all duration-300 hover:scale-110 border border-gray-200 dark:border-gray-600"
                   aria-label="Projetos anteriores"
                 >
-                  <ChevronLeft className="w-6 h-6 text-gray-700 dark:text-gray-300" />
+                  <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6 text-gray-700 dark:text-gray-300" />
                 </button>
 
                 <button
                   onClick={nextSlide}
-                  className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 z-20 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-full p-3 shadow-lg hover:bg-white dark:hover:bg-gray-700 transition-all duration-300 hover:scale-110 border border-gray-200 dark:border-gray-600"
+                  className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-2 sm:translate-x-4 z-20 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-full p-2 sm:p-3 shadow-lg hover:bg-white dark:hover:bg-gray-700 transition-all duration-300 hover:scale-110 border border-gray-200 dark:border-gray-600"
                   aria-label="Próximos projetos"
                 >
-                  <ChevronRight className="w-6 h-6 text-gray-700 dark:text-gray-300" />
+                  <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6 text-gray-700 dark:text-gray-300" />
                 </button>
               </>
             )}
 
-            <div className="overflow-hidden py-6"> 
-              <div 
+            <div className="overflow-hidden py-6">
+              <div
                 className="flex transition-transform duration-500 ease-in-out"
-                style={{ 
-                  transform: `translateX(-${currentSlide * (100 / projectsPerSlide)}%)`,
+                style={{
+                  transform: `translateX(-${currentSlide * (100 / totalSlides)}%)`,
                   width: `${totalSlides * 100}%`
                 }}
               >
                 {Array.from({ length: totalSlides }).map((_, slideIndex) => (
-                  <div 
+                  <div
                     key={slideIndex}
-                    className="w-full flex-shrink-0"
+                    className="flex-shrink-0"
                     style={{ width: `${100 / totalSlides}%` }}
                   >
-                   
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 px-4">
+                    <div
+                      className="grid gap-6 sm:gap-8 px-2 sm:px-4 items-start"
+                      style={{ gridTemplateColumns: `repeat(${projectsPerSlide}, minmax(0, 1fr))` }}
+                    >
                       {projectsData
                         .slice(
-                          slideIndex * projectsPerSlide, 
+                          slideIndex * projectsPerSlide,
                           (slideIndex + 1) * projectsPerSlide
                         )
                         .map((project, index) => (
-                          <div 
+                          <div
                             key={index}
                             className="animate-fade-in-up transform-gpu"
                             style={{ animationDelay: `${index * 200}ms` }}
@@ -169,7 +216,7 @@ export default function Projects() {
 
             <div className="text-center mt-4">
               <span className="text-sm text-gray-500 dark:text-gray-400">
-                {projectsData.length} {language === 'pt' ? 'projetos' : 'projects'} 
+                {projectsData.length} {language === 'pt' ? 'projetos' : 'projects'}
                 {projectsData.length > projectsPerSlide && ` • ${currentSlide + 1}/${totalSlides}`}
               </span>
             </div>
