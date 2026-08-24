@@ -1,7 +1,7 @@
 import React from 'react';
 import { useSettings } from '../App';
 import { useInView } from '../hooks/useInView';
-import FloatingParticles from './FloatingParticles';
+import ParticleNetwork from './ParticleNetwork';
 
 export default function Footer() {
   const { t } = useSettings();
@@ -9,7 +9,7 @@ export default function Footer() {
 
   return (
     <footer ref={ref} className="relative py-10 bg-gradient-to-br from-white via-purple-50 to-pink-50 dark:from-gray-900 dark:via-purple-900/10 dark:to-pink-900/10 overflow-hidden">
-      <FloatingParticles count={5} active={isInView} />
+      <ParticleNetwork active={isInView} maxParticles={20} density={12000} />
 
       <div
         className={`container mx-auto px-6 text-center relative z-10 transition-all duration-1000 ${

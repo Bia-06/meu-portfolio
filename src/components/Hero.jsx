@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useSettings } from '../App';
-import FloatingParticles from './FloatingParticles';
+import ParticleNetwork from './ParticleNetwork';
 
 export default function Hero() {
   const { t } = useSettings();
@@ -48,7 +48,7 @@ export default function Hero() {
         className="absolute inset-0"
         style={{ transform: `translateY(${scrollY * 0.15}px)` }}
       >
-        <FloatingParticles count={15} active={isVisible} color="bg-purple-400" />
+        <ParticleNetwork active={isVisible} maxParticles={65} density={7000} />
       </div>
 
       <div

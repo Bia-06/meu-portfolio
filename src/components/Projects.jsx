@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useSettings } from '../App';
 import { useInView } from '../hooks/useInView';
-import FloatingParticles from './FloatingParticles';
+import ParticleNetwork from './ParticleNetwork';
 import ProjectCard from './ProjectCard';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
@@ -103,7 +103,7 @@ export default function Projects() {
 
   return (
     <section ref={ref} id="projects" className="relative py-20 bg-gradient-to-br from-white via-purple-50 to-pink-50 dark:from-gray-900 dark:via-purple-900/10 dark:to-pink-900/10 overflow-hidden">
-      <FloatingParticles count={10} active={isInView} />
+      <ParticleNetwork active={isInView} maxParticles={40} />
 
       <div className="absolute inset-0 bg-gradient-to-r from-transparent via-purple-100/20 to-transparent dark:via-purple-900/5 animate-pulse-slow" />
 

@@ -1,7 +1,7 @@
 import React from 'react';
 import { useSettings } from '../App';
 import { useInView } from '../hooks/useInView';
-import FloatingParticles from './FloatingParticles';
+import ParticleNetwork from './ParticleNetwork';
 import {
   SiReact, SiJavascript, SiNodedotjs, SiPython, SiMongodb,
   SiGithub, SiCplusplus, SiFigma, SiMysql, SiHtml5,
@@ -40,7 +40,7 @@ export default function Skills() {
       id="skills"
       className="relative py-16 bg-gradient-to-br from-white via-purple-50 to-pink-50 dark:from-gray-900 dark:via-purple-900/10 dark:to-pink-900/10 scroll-mt-16 overflow-hidden"
     >
-      <FloatingParticles count={12} active={isInView} />
+      <ParticleNetwork active={isInView} maxParticles={40} />
 
       <div className="absolute inset-0 bg-gradient-to-r from-transparent via-purple-100/20 to-transparent dark:via-purple-900/5 animate-pulse-slow" />
 
