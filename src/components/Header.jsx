@@ -1,10 +1,33 @@
-import React, { useState } from 'react';
-import { useSettings } from '../App'; 
+import React, { useState, useEffect } from 'react';
+import { useSettings } from '../App';
 import { Sun, Moon, Globe, Menu, X } from 'lucide-react';
 
 export default function Header() {
   const { theme, toggleTheme, language, toggleLanguage, t } = useSettings();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    let ticking = false;
+
+    const handleScroll = () => {
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          const scrollTop = window.scrollY;
+          const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+          setScrollProgress(docHeight > 0 ? (scrollTop / docHeight) * 100 : 0);
+          setIsScrolled(scrollTop > 10);
+          ticking = false;
+        });
+        ticking = true;
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll();
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   const navLinks = [
     { href: '#home', text: t.nav.home },
@@ -15,7 +38,13 @@ export default function Header() {
   ];
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-white/80 backdrop-blur-sm dark:bg-gray-900/80 transition-all duration-300">
+    <header className={`sticky top-0 z-50 w-full bg-white/80 backdrop-blur-sm dark:bg-gray-900/80 transition-all duration-300 ${
+      isScrolled ? 'shadow-md dark:shadow-black/30' : ''
+    }`}>
+      <div
+        className="absolute top-0 left-0 h-0.5 bg-gradient-to-r from-purple-500 via-pink-500 to-purple-500 transition-[width] duration-150 ease-out"
+        style={{ width: `${scrollProgress}%` }}
+      />
       <nav className="container mx-auto px-6 py-4 flex justify-between items-center">
         <a href="#home" className="text-2xl font-bold text-purple-600 dark:text-purple-400">
           Beatriz

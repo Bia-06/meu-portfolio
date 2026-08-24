@@ -1,19 +1,21 @@
 import React, { useEffect, useState } from 'react';
 import { useSettings } from '../App';
+import FloatingParticles from './FloatingParticles';
 
 export default function Hero() {
   const { t } = useSettings();
   const [isVisible, setIsVisible] = useState(false);
   const [displayText, setDisplayText] = useState('');
   const [currentIndex, setCurrentIndex] = useState(0);
-  const prefixText = `<Olá, eu sou a `; 
-  const nameText = `${t.hero.name}`; 
+  const [scrollY, setScrollY] = useState(0);
+  const prefixText = `<Olá, eu sou a `;
+  const nameText = `${t.hero.name}`;
   const suffixText = `>`;
   const fullText = prefixText + nameText + suffixText;
 
   useEffect(() => {
     setIsVisible(true);
-    
+
     if (currentIndex < fullText.length) {
       const timeout = setTimeout(() => {
         setDisplayText(fullText.slice(0, currentIndex + 1));
@@ -23,29 +25,37 @@ export default function Hero() {
     }
   }, [currentIndex, fullText]);
 
-  const FloatingParticles = () => (
-    <div className="absolute inset-0 overflow-hidden pointer-events-none">
-      {[...Array(15)].map((_, i) => (
-        <div
-          key={i}
-          className="absolute w-1.5 h-1.5 bg-purple-400 rounded-full opacity-20 animate-float"
-          style={{
-            left: `${Math.random() * 100}%`,
-            top: `${Math.random() * 100}%`,
-            animationDelay: `${Math.random() * 5}s`,
-            animationDuration: `${15 + Math.random() * 10}s`,
-          }}
-        />
-      ))}
-    </div>
-  );
+  useEffect(() => {
+    let ticking = false;
+
+    const handleScroll = () => {
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          setScrollY(window.scrollY);
+          ticking = false;
+        });
+        ticking = true;
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   return (
     <section id="home" className="relative min-h-screen flex items-center justify-center overflow-hidden bg-gradient-to-br from-white via-purple-50 to-pink-50 dark:from-gray-900 dark:via-purple-900/20 dark:to-pink-900/20">
-      <FloatingParticles />
-      
-      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-purple-100/30 to-transparent dark:via-purple-900/10 animate-pulse-slow" />
-      
+      <div
+        className="absolute inset-0"
+        style={{ transform: `translateY(${scrollY * 0.15}px)` }}
+      >
+        <FloatingParticles count={15} active={isVisible} color="bg-purple-400" />
+      </div>
+
+      <div
+        className="absolute inset-0 bg-gradient-to-r from-transparent via-purple-100/30 to-transparent dark:via-purple-900/10 animate-pulse-slow"
+        style={{ transform: `translateY(${scrollY * 0.3}px)` }}
+      />
+
       <div className="container mx-auto px-6 py-20 text-center relative z-10">
         <div className={`space-y-8 max-w-4xl mx-auto transition-all duration-1000 ${
           isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'

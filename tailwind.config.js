@@ -62,6 +62,10 @@ module.exports = {
           from: { transform: "rotate(0deg)" },
           to: { transform: "rotate(360deg)" },
         },
+        "particle-fade-in": {
+          "0%": { opacity: "0" },
+          "100%": { opacity: "0.2" },
+        },
       },
 
       animation: {
@@ -77,6 +81,7 @@ module.exports = {
         "wave": "wave 2s ease-in-out infinite",
         "pulse-slow": "pulse-slow 4s ease-in-out infinite",
         "spin-slow": "spin-slow 20s linear infinite",
+        "particle-in": "float 6s ease-in-out infinite, particle-fade-in 1.2s ease-out forwards",
       },
       backgroundSize: {
         'size-200': '200% 200%',

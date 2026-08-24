@@ -1,37 +1,18 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { useSettings } from '../App';
-import { 
+import { useInView } from '../hooks/useInView';
+import FloatingParticles from './FloatingParticles';
+import {
   SiReact, SiJavascript, SiNodedotjs, SiPython, SiMongodb,
   SiGithub, SiCplusplus, SiFigma, SiMysql, SiHtml5,
-  SiCss3, SiTailwindcss, SiTypescript, SiSupabase, SiVite 
+  SiCss3, SiTailwindcss, SiTypescript, SiSupabase, SiVite
 } from 'react-icons/si';
 import { FaJava } from 'react-icons/fa';
 import { VscVscode } from 'react-icons/vsc';
 
 export default function Skills() {
   const { t } = useSettings();
-  const [isVisible, setIsVisible] = useState(false);
-
-  useEffect(() => {
-    setIsVisible(true);
-  }, []);
-
-  const FloatingParticles = () => (
-    <div className="absolute inset-0 overflow-hidden pointer-events-none">
-      {[...Array(12)].map((_, i) => (
-        <div
-          key={i}
-          className="absolute w-1.5 h-1.5 bg-purple-300 rounded-full opacity-20 animate-float"
-          style={{
-            left: `${Math.random() * 100}%`,
-            top: `${Math.random() * 100}%`,
-            animationDelay: `${Math.random() * 2}s`,
-            animationDuration: `${12 + Math.random() * 8}s`,
-          }}
-        />
-      ))}
-    </div>
-  );
+  const [ref, isInView] = useInView();
 
   const skills = [
     { name: 'React', icon: <SiReact className="text-cyan-400" /> },
@@ -54,17 +35,18 @@ export default function Skills() {
   ];
 
   return (
-    <section 
-      id="skills" 
+    <section
+      ref={ref}
+      id="skills"
       className="relative py-16 bg-gradient-to-br from-white via-purple-50 to-pink-50 dark:from-gray-900 dark:via-purple-900/10 dark:to-pink-900/10 scroll-mt-16 overflow-hidden"
     >
-      <FloatingParticles />
-      
+      <FloatingParticles count={12} active={isInView} />
+
       <div className="absolute inset-0 bg-gradient-to-r from-transparent via-purple-100/20 to-transparent dark:via-purple-900/5 animate-pulse-slow" />
-      
+
       <div className="container mx-auto px-4 max-w-4xl relative z-10">
         <div className={`transition-all duration-1000 ${
-          isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
+          isInView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
         }`}>
 
           <h2 className="text-3xl md:text-4xl font-bold text-center text-gray-900 dark:text-white mb-2 animate-fade-in-down">

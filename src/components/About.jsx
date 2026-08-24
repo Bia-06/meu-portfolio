@@ -1,40 +1,21 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { useSettings } from '../App';
+import { useInView } from '../hooks/useInView';
+import FloatingParticles from './FloatingParticles';
 
 export default function About() {
-  const { t, language } = useSettings(); 
-  const [isVisible, setIsVisible] = useState(false);
-
-  useEffect(() => {
-    setIsVisible(true);
-  }, []);
-
-  const FloatingParticles = () => (
-    <div className="absolute inset-0 overflow-hidden pointer-events-none">
-      {[...Array(8)].map((_, i) => (
-        <div
-          key={i}
-          className="absolute w-1.5 h-1.5 bg-purple-300 rounded-full opacity-20 animate-float"
-          style={{
-            left: `${Math.random() * 100}%`,
-            top: `${Math.random() * 100}%`,
-            animationDelay: `${Math.random() * 3}s`,
-            animationDuration: `${12 + Math.random() * 8}s`,
-          }}
-        />
-      ))}
-    </div>
-  );
+  const { t, language } = useSettings();
+  const [ref, isInView] = useInView();
 
   return (
-    <section id="about" className="relative py-20 bg-gradient-to-br from-white via-purple-50 to-pink-50 dark:from-gray-900 dark:via-purple-900/10 dark:to-pink-900/10 scroll-mt-16 overflow-hidden">
-      <FloatingParticles />
+    <section ref={ref} id="about" className="relative py-20 bg-gradient-to-br from-white via-purple-50 to-pink-50 dark:from-gray-900 dark:via-purple-900/10 dark:to-pink-900/10 scroll-mt-16 overflow-hidden">
+      <FloatingParticles count={8} active={isInView} />
 
       <div className="absolute inset-0 bg-gradient-to-r from-transparent via-purple-100/20 to-transparent dark:via-purple-900/5 animate-pulse-slow" />
-      
+
       <div className="container mx-auto px-6 max-w-6xl relative z-10">
         <div className={`transition-all duration-1000 ${
-          isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
+          isInView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
         }`}>
           <h2 className="text-3xl md:text-4xl font-bold text-center text-gray-900 dark:text-white mb-16 animate-fade-in-down">
             {t.about.title}
