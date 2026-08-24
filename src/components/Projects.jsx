@@ -42,7 +42,7 @@ export default function Projects() {
       technologies: ['Next.js', 'TypeScript', 'Supabase', 'Tailwind CSS', 'PWA'],
       projectLink: '#',
       codeLink: '#',
-      image: '/amorimhub.png'
+      image: '/zunno.png'
     },
     {
       ...t.projects.p3,

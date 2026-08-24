@@ -41,8 +41,8 @@ const content = {
         tag: 'Website',
       },
       p2: {
-        title: 'AmorimHub',
-        description: 'Sistema de gestão operacional completo (PWA) para uma rede de restaurantes, em uso diário em produção. Controla acessos por papel, checklists por setor e turno, anotações de turno, compras, recrutamento e bonificação da equipe — tudo em tempo real, com autocadastro e aprovação de usuários. Projeto privado, desenvolvido sob medida para o Grupo Amorim.',
+        title: 'Zunno',
+        description: 'Sistema de gestão operacional completo (PWA) para uma rede de restaurantes, em uso diário em produção. Controla acessos por papel, checklists por setor e turno, anotações de turno, compras, recrutamento e bonificação da equipe — tudo em tempo real, com autocadastro e aprovação de usuários. Projeto privado até o momento.',
         tag: 'Website',
       },
       p3: {
@@ -110,8 +110,8 @@ const content = {
         tag: 'Website',
       },
       p2: {
-        title: 'AmorimHub',
-        description: 'A complete operational management system (PWA) for a restaurant chain, in daily production use. It handles role-based access, checklists by sector and shift, shift reports, purchasing, recruitment, and staff bonuses — all in real time, with user self-registration and approval. A private project, custom-built for Grupo Amorim.',
+        title: 'Zunno',
+        description: 'A complete operational management system (PWA) for a restaurant chain, in daily production use. It handles role-based access, checklists by sector and shift, shift reports, purchasing, recruitment, and staff bonuses — all in real time, with user self-registration and approval. A private project for now.',
         tag: 'Website',
       },
       p3: {
