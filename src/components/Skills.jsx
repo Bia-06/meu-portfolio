@@ -1,112 +1,189 @@
 import React from 'react';
-import { useSettings } from '../App';
-import { useInView } from '../hooks/useInView';
-import ParticleNetwork from './ParticleNetwork';
 import {
-  SiReact, SiJavascript, SiNodedotjs, SiPython, SiMongodb,
-  SiGithub, SiCplusplus, SiFigma, SiMysql, SiHtml5,
-  SiCss3, SiTailwindcss, SiTypescript, SiSupabase, SiVite
+  SiReact, SiJavascript, SiNodedotjs, SiPython, SiMongodb, SiGithub, SiCplusplus, SiFigma,
+  SiMysql, SiHtml5, SiCss3, SiTailwindcss, SiTypescript, SiSupabase, SiVite, SiNextdotjs,
+  SiAngular, SiIonic, SiExpress, SiPostgresql, SiGit, SiVercel, SiDocker, SiAndroidstudio,
+  SiCapacitor, SiSass, SiFramer, SiRadixui, SiPnpm, SiJsonwebtokens, SiSelenium, SiPandas, SiPwa,
 } from 'react-icons/si';
 import { FaJava } from 'react-icons/fa';
 import { VscVscode } from 'react-icons/vsc';
+import { Layout, Server, Code2, Wrench, Smartphone } from 'lucide-react';
+import { useSettings } from '../context/SettingsContext';
+import SectionHeading from './SectionHeading';
+import Reveal from './fx/Reveal';
+
+const GROUPS = [
+  {
+    key: 'frontend',
+    Icon: Layout,
+    span: 'md:col-span-2',
+    skills: [
+      { name: 'React', Icon: SiReact, color: '#61dafb' },
+      { name: 'Next.js', Icon: SiNextdotjs, color: 'currentColor' },
+      { name: 'Angular', Icon: SiAngular, color: '#dd0031' },
+      { name: 'Tailwind CSS', Icon: SiTailwindcss, color: '#38bdf8' },
+      { name: 'Sass / SCSS', Icon: SiSass, color: '#cc6699' },
+      { name: 'HTML', Icon: SiHtml5, color: '#e34f26' },
+      { name: 'CSS', Icon: SiCss3, color: '#1572b6' },
+      { name: 'Vite', Icon: SiVite, color: '#a855f7' },
+      { name: 'Framer Motion', Icon: SiFramer, color: 'currentColor' },
+      { name: 'Radix UI', Icon: SiRadixui, color: 'currentColor' },
+    ],
+  },
+  {
+    key: 'backend',
+    Icon: Server,
+    span: '',
+    skills: [
+      { name: 'Node.js', Icon: SiNodedotjs, color: '#5fa04e' },
+      { name: 'Express', Icon: SiExpress, color: 'currentColor' },
+      { name: 'Supabase', Icon: SiSupabase, color: '#3ecf8e' },
+      { name: 'PostgreSQL', Icon: SiPostgresql, color: '#4169e1' },
+      { name: 'SQL', Icon: SiMysql, color: '#4479a1' },
+      { name: 'MongoDB', Icon: SiMongodb, color: '#47a248' },
+      { name: 'JWT', Icon: SiJsonwebtokens, color: '#d63aff' },
+      { name: 'Selenium', Icon: SiSelenium, color: '#43b02a' },
+      { name: 'pandas', Icon: SiPandas, color: '#a78bfa' },
+    ],
+  },
+  {
+    key: 'mobile',
+    Icon: Smartphone,
+    span: '',
+    skills: [
+      { name: 'Ionic', Icon: SiIonic, color: '#3880ff' },
+      { name: 'Capacitor', Icon: SiCapacitor, color: '#119eff' },
+      { name: 'Android Studio', Icon: SiAndroidstudio, color: '#3ddc84' },
+      { name: 'PWA', Icon: SiPwa, color: '#a855f7' },
+    ],
+  },
+  {
+    key: 'languages',
+    Icon: Code2,
+    span: '',
+    skills: [
+      { name: 'TypeScript', Icon: SiTypescript, color: '#3178c6' },
+      { name: 'JavaScript', Icon: SiJavascript, color: '#f7df1e' },
+      { name: 'Python', Icon: SiPython, color: '#3776ab' },
+      { name: 'Java', Icon: FaJava, color: '#ea2d2e' },
+      { name: 'C++', Icon: SiCplusplus, color: '#00599c' },
+    ],
+  },
+  {
+    key: 'tools',
+    Icon: Wrench,
+    span: '',
+    skills: [
+      { name: 'Git', Icon: SiGit, color: '#f05032' },
+      { name: 'GitHub', Icon: SiGithub, color: 'currentColor' },
+      { name: 'Docker', Icon: SiDocker, color: '#2496ed' },
+      { name: 'VS Code', Icon: VscVscode, color: '#007acc' },
+      { name: 'Figma', Icon: SiFigma, color: '#f24e1e' },
+      { name: 'Vercel', Icon: SiVercel, color: 'currentColor' },
+      { name: 'pnpm', Icon: SiPnpm, color: '#f69220' },
+    ],
+  },
+];
+
+const ALL = GROUPS.flatMap((g) => g.skills);
+
+function SpotlightCard({ className = '', children }) {
+  const onMove = (e) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`);
+    e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`);
+  };
+
+  return (
+    <div
+      onPointerMove={onMove}
+      className={`glass group relative h-full overflow-hidden rounded-3xl p-6 transition-colors duration-300 hover:border-fuchsia-400/40 ${className}`}
+    >
+      <div
+        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+        style={{ background: 'radial-gradient(350px circle at var(--mx) var(--my), rgba(217,70,239,0.14), transparent 60%)' }}
+      />
+      <div className="relative">{children}</div>
+    </div>
+  );
+}
+
+function Marquee({ reverse = false }) {
+  const items = [...ALL, ...ALL];
+  return (
+    <div className="marquee-mask group flex overflow-hidden">
+      <div
+        className="flex w-max animate-marquee gap-3 pr-3 group-hover:[animation-play-state:paused]"
+        style={{ animationDirection: reverse ? 'reverse' : 'normal' }}
+        aria-hidden="true"
+      >
+        {items.map(({ name, Icon, color }, i) => (
+          <span
+            key={`${name}-${i}`}
+            className="glass flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300"
+          >
+            <Icon style={{ color }} className="h-4 w-4" />
+            {name}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export default function Skills() {
   const { t } = useSettings();
-  const [ref, isInView] = useInView();
-
-  const skills = [
-    { name: 'React', icon: <SiReact className="text-cyan-400" /> },
-    { name: 'TypeScript', icon: <SiTypescript className="text-blue-600" /> }, 
-    { name: 'JavaScript', icon: <SiJavascript className="text-yellow-400" /> },
-    { name: 'Vite', icon: <SiVite className="text-violet-500" /> }, 
-    { name: 'Tailwind CSS', icon: <SiTailwindcss className="text-sky-400" /> },
-    { name: 'HTML', icon: <SiHtml5 className="text-orange-500" /> },
-    { name: 'CSS', icon: <SiCss3 className="text-blue-500" /> },
-    { name: 'Node.js', icon: <SiNodedotjs className="text-green-500" /> },
-    { name: 'Supabase', icon: <SiSupabase className="text-emerald-500" /> }, 
-    { name: 'Python', icon: <SiPython className="text-yellow-300" /> },
-    { name: 'Java', icon: <FaJava className="text-red-500" /> },
-    { name: 'C++', icon: <SiCplusplus className="text-blue-600" /> },
-    { name: 'MongoDB', icon: <SiMongodb className="text-green-600" /> },
-    { name: 'SQL', icon: <SiMysql className="text-blue-400" /> },
-    { name: 'GitHub', icon: <SiGithub className="text-gray-800 dark:text-white" /> },
-    { name: 'VS Code', icon: <VscVscode className="text-blue-500" /> },
-    { name: 'Figma', icon: <SiFigma className="text-pink-500" /> },
-  ];
+  const s = t.skills;
 
   return (
-    <section
-      ref={ref}
-      id="skills"
-      className="relative py-16 bg-gradient-to-br from-white via-purple-50 to-pink-50 dark:from-gray-900 dark:via-purple-900/10 dark:to-pink-900/10 scroll-mt-16 overflow-hidden"
-    >
-      <ParticleNetwork active={isInView} maxParticles={40} />
+    <section id="skills" className="relative py-24 sm:py-32">
+      <div className="container-x">
+        <SectionHeading
+          index="02"
+          eyebrow={s.eyebrow}
+          title={s.title}
+          highlight={s.titleHighlight}
+          subtitle={s.subtitle}
+        />
 
-      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-purple-100/20 to-transparent dark:via-purple-900/5 animate-pulse-slow" />
-
-      <div className="container mx-auto px-4 max-w-4xl relative z-10">
-        <div className={`transition-all duration-1000 ${
-          isInView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
-        }`}>
-
-          <h2 className="text-3xl md:text-4xl font-bold text-center text-gray-900 dark:text-white mb-2 animate-fade-in-down">
-            {t.skills?.title || 'Minhas Habilidades'}
-          </h2>
-
-          <p className="text-base text-center text-gray-700 dark:text-gray-300 mb-12 max-w-xl mx-auto animate-fade-in-down">
-            {t.skills?.subtitle || 'Tecnologias e ferramentas que utilizo para criar soluções incríveis'}
-          </p>
-
-          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7 gap-[15px] justify-items-center">
-            {skills.map((skill, i) => {
-
-              const isSecondRow = i >= 7;
-
-              return (
-                <div
-                  key={skill.name}
-                  className="group relative flex flex-col items-center animate-fade-in-up"
-                  style={{ animationDelay: `${i * 80}ms` }}
-                >
-                  <div
-                    className="
-                      w-20 h-20 rounded-xl 
-                      backdrop-blur-lg bg-white/10 dark:bg-gray-700/20
-                      shadow-[0_0_12px_-2px_rgba(0,0,0,0.35)]
-                      border border-white/20 dark:border-gray-600/40
-                      flex items-center justify-center
-                      transition-all duration-300 
-                      group-hover:scale-110
-                      group-hover:shadow-[0_0_18px_rgba(0,200,255,0.8)]
-                    "
-                  >
-                    <div className="text-5xl drop-shadow-md">{skill.icon}</div>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          {GROUPS.map((g, gi) => (
+            <Reveal key={g.key} delay={gi * 90} className={g.span}>
+              <SpotlightCard>
+                <div className="mb-5 flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-purple-600 to-pink-500 text-white shadow-lg shadow-fuchsia-500/20">
+                      <g.Icon className="h-5 w-5" />
+                    </span>
+                    <h3 className="font-display text-lg font-bold text-gray-900 dark:text-white">{s.groups[g.key]}</h3>
                   </div>
-
-                  <div
-                    className={`
-                      absolute 
-                      ${isSecondRow ? "top-[90px]" : "-top-9"} 
-                      opacity-0 group-hover:opacity-100 
-                      transition-all duration-300 
-                      pointer-events-none z-20
-                    `}
-                  >
-                    <div className="bg-gray-900 dark:bg-gray-700 text-white text-xs py-1 px-2 rounded shadow-lg whitespace-nowrap animate-fadeIn relative">
-                      {skill.name}
-
-                      {isSecondRow ? (
-                        <div className="absolute -top-1 left-1/2 -translate-x-1/2 w-2 h-2 bg-gray-900 dark:bg-gray-700 rotate-45"></div>
-                      ) : (
-                        <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-2 h-2 bg-gray-900 dark:bg-gray-700 rotate-45"></div>
-                      )}
-                    </div>
-                  </div>
+                  <span className="font-mono text-xs text-gray-400">{String(g.skills.length).padStart(2, '0')}</span>
                 </div>
-              );
-            })}
-          </div>
+
+                <ul className="flex flex-wrap gap-2">
+                  {g.skills.map(({ name, Icon, color }) => (
+                    <li key={name}>
+                      <span
+                        className="group/skill flex items-center gap-2 rounded-xl border border-gray-200/80 bg-white/70 px-3 py-2 text-sm font-medium text-gray-800 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg dark:border-white/10 dark:bg-white/[0.04] dark:text-gray-200"
+                      >
+                        <Icon
+                          className="h-5 w-5 text-gray-900 transition-transform duration-300 group-hover/skill:scale-125 group-hover/skill:rotate-[-8deg] dark:text-white"
+                          style={{ color }}
+                        />
+                        {name}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </SpotlightCard>
+            </Reveal>
+          ))}
         </div>
+
+        <Reveal delay={200} className="mt-10 space-y-3">
+          <Marquee />
+          <Marquee reverse />
+        </Reveal>
       </div>
     </section>
   );

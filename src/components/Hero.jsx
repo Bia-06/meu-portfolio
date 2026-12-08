@@ -1,144 +1,250 @@
 import React, { useEffect, useState } from 'react';
-import { useSettings } from '../App';
-import ParticleNetwork from './ParticleNetwork';
+import { ArrowRight, MessageCircle, Sparkles, Atom } from 'lucide-react';
+import { useSettings } from '../context/SettingsContext';
+import { useTilt } from '../hooks/useTilt';
+import { projects } from '../data/projects';
 
-export default function Hero() {
-  const { t } = useSettings();
-  const [isVisible, setIsVisible] = useState(false);
-  const [displayText, setDisplayText] = useState('');
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [scrollY, setScrollY] = useState(0);
-  const prefixText = `<Olá, eu sou a `;
-  const nameText = `${t.hero.name}`;
-  const suffixText = `>`;
-  const fullText = prefixText + nameText + suffixText;
-
-  useEffect(() => {
-    setIsVisible(true);
-
-    if (currentIndex < fullText.length) {
-      const timeout = setTimeout(() => {
-        setDisplayText(fullText.slice(0, currentIndex + 1));
-        setCurrentIndex(currentIndex + 1);
-      }, 100);
-      return () => clearTimeout(timeout);
-    }
-  }, [currentIndex, fullText]);
+/*
+ * Digita "<Olá, eu sou a" na 1ª linha e "Beatriz />" na 2ª.
+ * O texto completo fica reservado (invisível) por baixo, então o layout não
+ * pula enquanto digita e o "/>" nunca quebra sozinho para outra linha.
+ */
+function Typewriter({ prefix, name, suffix }) {
+  const line1 = prefix.trimEnd();
+  const line2 = name + suffix;
+  const total = line1.length + line2.length;
+  const [count, setCount] = useState(0);
 
   useEffect(() => {
-    let ticking = false;
+    if (count >= total) return;
+    const id = setTimeout(() => setCount((c) => c + 1), count === 0 ? 400 : count === line1.length ? 260 : 70);
+    return () => clearTimeout(id);
+  }, [count, total, line1.length]);
 
-    const handleScroll = () => {
-      if (!ticking) {
-        window.requestAnimationFrame(() => {
-          setScrollY(window.scrollY);
-          ticking = false;
-        });
-        ticking = true;
-      }
-    };
+  const typed1 = line1.slice(0, count);
+  const typed2 = count > line1.length ? line2.slice(0, count - line1.length) : '';
+  const typedName = typed2.slice(0, name.length);
+  const typedSuffix = typed2.slice(name.length);
+  const onLine2 = count > line1.length || count >= total;
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  const cursor = <span className="ml-1 inline-block h-[0.8em] w-[3px] translate-y-[0.08em] rounded bg-fuchsia-500 animate-blink" />;
+  const mono = 'font-mono font-medium text-purple-500/80 dark:text-purple-300/70';
 
   return (
-    <section id="home" className="relative min-h-screen flex items-center justify-center overflow-hidden bg-gradient-to-br from-white via-purple-50 to-pink-50 dark:from-gray-900 dark:via-purple-900/20 dark:to-pink-900/20">
-      <div
-        className="absolute inset-0"
-        style={{ transform: `translateY(${scrollY * 0.15}px)` }}
+    <span className="block" aria-label={`${line1} ${line2}`}>
+      <span aria-hidden="true" className="block">
+        <span className="block">
+          <span className={`relative inline-block whitespace-nowrap text-[0.55em] leading-tight ${mono}`}>
+            <span className="invisible">{line1}</span>
+            <span className="absolute left-0 top-0">
+              {typed1}
+              {!onLine2 && cursor}
+            </span>
+          </span>
+        </span>
+        <span className="block">
+        <span className="relative inline-block whitespace-nowrap">
+          <span className="invisible">
+            {name}
+            <span className={`text-[0.55em] ${mono}`}>{suffix}</span>
+          </span>
+          <span className="absolute left-0 top-0 whitespace-nowrap">
+            <span className="text-gradient-animated">{typedName}</span>
+            <span className={`text-[0.55em] ${mono}`}>{typedSuffix}</span>
+            {onLine2 && cursor}
+          </span>
+        </span>
+        </span>
+      </span>
+    </span>
+  );
+}
+
+function RoleRotator({ roles }) {
+  const [i, setI] = useState(0);
+
+  useEffect(() => {
+    const id = setInterval(() => setI((n) => (n + 1) % roles.length), 2200);
+    return () => clearInterval(id);
+  }, [roles.length]);
+
+  return (
+    <span className="relative inline-flex h-[1.25em] flex-col overflow-hidden align-bottom">
+      <span
+        className="flex flex-col transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
+        style={{ transform: `translateY(-${i * 1.25}em)` }}
       >
-        <ParticleNetwork active={isVisible} maxParticles={65} density={7000} />
-      </div>
+        {roles.map((r) => (
+          <span key={r} className="h-[1.25em] whitespace-nowrap text-gradient">
+            {r}
+          </span>
+        ))}
+      </span>
+    </span>
+  );
+}
 
+function CodeCard({ language }) {
+  const tilt = useTilt(10);
+  const pt = language === 'pt';
+
+  const line = (n, children) => (
+    <div className="flex gap-4">
+      <span className="w-4 select-none text-right text-gray-500/60">{n}</span>
+      <span>{children}</span>
+    </div>
+  );
+
+  const k = (s) => <span className="text-pink-400">{s}</span>;
+  const s = (v) => <span className="text-emerald-300">'{v}'</span>;
+  const p = (v) => <span className="text-sky-300">{v}</span>;
+
+  return (
+    <div className="relative [perspective:1200px]">
       <div
-        className="absolute inset-0 bg-gradient-to-r from-transparent via-purple-100/30 to-transparent dark:via-purple-900/10 animate-pulse-slow"
-        style={{ transform: `translateY(${scrollY * 0.3}px)` }}
-      />
-
-      <div className="container mx-auto px-6 py-20 text-center relative z-10">
-        <div className={`space-y-8 max-w-4xl mx-auto transition-all duration-1000 ${
-          isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
-        }`}>
-          
-          <div className="space-y-6">
-            <div className="animate-fade-in-down">
-              <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold text-gray-900 dark:text-white mb-4">
-                <span className="inline-block">
-                  <span className="text-gray-900 dark:text-white">
-                    {displayText.slice(0, prefixText.length)}
-                  </span>
-
-                  {currentIndex > prefixText.length && (
-                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-500 via-pink-500 to-purple-500 bg-size-200 animate-gradient-x">
-                      {displayText.slice(prefixText.length, prefixText.length + nameText.length)}
-                    </span>
-                  )}
-                  
-                  {currentIndex >= prefixText.length + nameText.length && (
-                    <span className="text-gray-900 dark:text-white">
-                      {displayText.slice(prefixText.length + nameText.length)}
-                    </span>
-                  )}
-                </span>
-                
-                {currentIndex < fullText.length && (
-                  <span className="ml-1 animate-pulse">|</span>
-                )}
-              </h1>
+        {...tilt}
+        className="relative rounded-2xl transition-transform duration-300 ease-out [transform-style:preserve-3d]"
+        style={{ transform: 'rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg))' }}
+      >
+        <div className="conic-border rounded-2xl">
+          <div className="overflow-hidden rounded-2xl bg-[#120b22]/95 shadow-2xl shadow-fuchsia-900/30 backdrop-blur-xl">
+            <div className="flex items-center gap-2 border-b border-white/10 px-4 py-3">
+              <span className="h-3 w-3 rounded-full bg-[#ff5f57]" />
+              <span className="h-3 w-3 rounded-full bg-[#febc2e]" />
+              <span className="h-3 w-3 rounded-full bg-[#28c840]" />
+              <span className="ml-3 font-mono text-xs text-gray-400">beatriz.js</span>
             </div>
+            <pre className="overflow-x-auto p-5 font-mono text-[13px] leading-7 text-gray-200">
+              {line(1, <>{k('const')} {p('beatriz')} = {'{'}</>)}
+              {line(2, <>&nbsp;&nbsp;role: {s('Full Stack Developer')},</>)}
+              {line(3, <>&nbsp;&nbsp;location: {s('Marília, SP')},</>)}
+              {line(4, <>&nbsp;&nbsp;stack: [{s('React')}, {s('TypeScript')}, {s('Node')}],</>)}
+              {line(5, <>&nbsp;&nbsp;loves: [{s(pt ? 'código limpo' : 'clean code')}, {s(pt ? 'café' : 'coffee')}],</>)}
+              {line(6, <>&nbsp;&nbsp;{p('openToWork')}: <span className="text-amber-300">true</span>,</>)}
+              {line(7, <>{'}'};</>)}
+            </pre>
+          </div>
+        </div>
 
-            <div className="animate-fade-in-up" style={{ animationDelay: '300ms' }}>
-              <p className="text-xl md:text-3xl font-medium text-purple-600 dark:text-purple-400">
-                {t.hero.title}
-              </p>
-            </div>
+        {/* Brilho que segue o mouse */}
+        <div
+          className="pointer-events-none absolute inset-0 rounded-2xl opacity-0 transition-opacity duration-300 [@media(hover:hover)]:group-hover:opacity-100"
+          style={{ background: 'radial-gradient(400px circle at var(--mx) var(--my), rgba(236,72,153,0.15), transparent 40%)' }}
+        />
 
-            <div className="animate-fade-in-up" style={{ animationDelay: '500ms' }}>
-              <p className="text-lg md:text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto leading-relaxed">
-                {t.hero.description}
-              </p>
-            </div>
+        {/* Chips flutuantes */}
+        <div
+          className="glass absolute -left-8 -top-6 flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-gray-800 shadow-xl animate-float dark:text-white"
+          style={{ transform: 'translateZ(40px)' }}
+        >
+          <Atom className="h-4 w-4 text-sky-400" /> React
+        </div>
+        <div
+          className="glass absolute -bottom-6 -right-6 flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-gray-800 shadow-xl animate-float dark:text-white"
+          style={{ animationDelay: '-3s', transform: 'translateZ(60px)' }}
+        >
+          <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_10px] shadow-emerald-400" />
+          {pt ? 'Em produção' : 'In production'}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function Hero() {
+  const { t, language } = useSettings();
+  const [mounted, setMounted] = useState(false);
+  const h = t.hero;
+
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setMounted(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
+
+  const stats = h.stats.map((s, i) => (i === 0 ? { ...s, value: String(projects.length) } : s));
+  const enter = (delay) => ({
+    className: `transition-all duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+      mounted ? 'translate-y-0 opacity-100 blur-0' : 'translate-y-6 opacity-0 blur-sm'
+    }`,
+    style: { transitionDelay: `${delay}ms` },
+  });
+
+  return (
+    <section id="home" className="relative flex min-h-[100svh] items-center overflow-hidden pb-20 pt-28 sm:pt-32">
+      <div className="container-x grid items-center gap-14 lg:grid-cols-[1.15fr_1fr] lg:gap-10">
+        <div className="text-center lg:text-left">
+          <h1
+            {...enter(120)}
+            className={`${enter(120).className} font-display text-5xl font-bold leading-[1.05] tracking-tight text-gray-900 sm:text-6xl lg:text-7xl dark:text-white`}
+          >
+            <Typewriter key={language} prefix={h.greeting} name={h.name} suffix={h.close} />
+          </h1>
+
+          <p
+            {...enter(240)}
+            className={`${enter(240).className} mt-5 font-display text-2xl font-semibold text-gray-800 sm:text-3xl dark:text-gray-200`}
+          >
+            {language === 'pt' ? (
+              <>
+                {h.rolePrefix} <RoleRotator roles={h.roles} />
+              </>
+            ) : (
+              <>
+                <RoleRotator roles={h.roles} /> {h.roleSuffix}
+              </>
+            )}
+          </p>
+
+          <p
+            {...enter(360)}
+            className={`${enter(360).className} mx-auto mt-6 max-w-xl text-base leading-relaxed text-gray-600 sm:text-lg lg:mx-0 dark:text-gray-400`}
+          >
+            {h.description}
+          </p>
+
+          <div {...enter(480)} className={`${enter(480).className} mt-9 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start`}>
+            <a href="#projects" className="btn-primary group">
+              <span className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-white/25 opacity-0 group-hover:animate-shine group-hover:opacity-100" />
+              <Sparkles className="h-4 w-4" />
+              {h.ctaProjects}
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            </a>
+            <a href="#contact" className="btn-ghost group">
+              <MessageCircle className="h-4 w-4" />
+              {h.ctaContact}
+            </a>
           </div>
 
-          <div className="animate-fade-in-up" style={{ animationDelay: '700ms' }}>
-            <div className="space-x-4 pt-8">
-              <a
-                href="#projects"
-                className="inline-block px-8 py-4 bg-gradient-to-r from-purple-600 to-pink-600 text-white font-semibold rounded-xl shadow-2xl hover:shadow-3xl focus:outline-none focus:ring-4 focus:ring-purple-500 focus:ring-opacity-50 transition-all duration-300 transform hover:scale-110 hover:-translate-y-1 group overflow-hidden"
-              >
-                <span className="relative z-10 flex items-center">
-                  {t.nav.projects}
-                  <svg className="w-4 h-4 ml-2 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                  </svg>
-                </span>
-              </a>
-              
-              <a
-                href="#contact"
-                className="inline-block px-8 py-4 bg-white dark:bg-gray-800 text-gray-800 dark:text-white font-semibold rounded-xl shadow-lg hover:shadow-xl border-2 border-purple-200 dark:border-purple-800 focus:outline-none focus:ring-4 focus:ring-purple-500 focus:ring-opacity-50 transition-all duration-300 transform hover:scale-110 hover:-translate-y-1 group"
-              >
-                <span className="relative z-10 flex items-center">
-                  {t.nav.contact}
-                  <svg className="w-4 h-4 ml-2 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-                  </svg>
-                </span>
-              </a>
-            </div>
-          </div>
+          <dl
+            {...enter(600)}
+            className={`${enter(600).className} mx-auto mt-12 grid max-w-md grid-cols-3 gap-3 lg:mx-0`}
+          >
+            {stats.map((s) => (
+              <div key={s.label} className="glass rounded-2xl px-3 py-4 text-center lg:text-left">
+                <dt className="sr-only">{s.label}</dt>
+                <dd className="font-display text-2xl font-bold text-gradient sm:text-3xl">{s.value}</dd>
+                <dd className="mt-1 text-xs leading-tight text-gray-600 dark:text-gray-400">{s.label}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
 
-          <div className="animate-fade-in-up" style={{ animationDelay: '900ms' }}>
-            <div className="flex flex-col items-center space-y-2 text-gray-400 dark:text-gray-500 pt-12">
-              <span className="text-sm">Scroll para explorar</span>
-              <svg className="w-5 h-5 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-              </svg>
-            </div>
+        <div {...enter(400)} className={`${enter(400).className} group hidden px-8 md:block lg:px-0`}>
+          <div className="mx-auto max-w-md">
+            <CodeCard language={language} />
           </div>
         </div>
       </div>
+
+      <a
+        href="#about"
+        className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-xs font-medium text-gray-500 transition-colors hover:text-fuchsia-500 sm:flex dark:text-gray-400"
+      >
+        <span className="flex h-9 w-5 justify-center rounded-full border-2 border-current pt-1.5">
+          <span className="h-2 w-1 rounded-full bg-current animate-bounce" />
+        </span>
+        {h.scroll}
+      </a>
     </section>
   );
 }

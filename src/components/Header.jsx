@@ -1,124 +1,186 @@
-import React, { useState, useEffect } from 'react';
-import { useSettings } from '../App';
-import { Sun, Moon, Globe, Menu, X } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Sun, Moon, Menu, X } from 'lucide-react';
+import { useSettings } from '../context/SettingsContext';
+
+const SECTIONS = ['home', 'about', 'skills', 'projects', 'contact'];
 
 export default function Header() {
   const { theme, toggleTheme, language, toggleLanguage, t } = useSettings();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
+  const [progress, setProgress] = useState(0);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [active, setActive] = useState('home');
 
+  // Progresso de leitura + header compacto
   useEffect(() => {
     let ticking = false;
-
-    const handleScroll = () => {
-      if (!ticking) {
-        window.requestAnimationFrame(() => {
-          const scrollTop = window.scrollY;
-          const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-          setScrollProgress(docHeight > 0 ? (scrollTop / docHeight) * 100 : 0);
-          setIsScrolled(scrollTop > 10);
-          ticking = false;
-        });
-        ticking = true;
-      }
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        const y = window.scrollY;
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        setProgress(max > 0 ? (y / max) * 100 : 0);
+        setIsScrolled(y > 20);
+        ticking = false;
+      });
     };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const navLinks = [
-    { href: '#home', text: t.nav.home },
-    { href: '#about', text: t.nav.about },
-    { href: '#skills', text: t.nav.skills },
-    { href: '#projects', text: t.nav.projects },
-    { href: '#contact', text: t.nav.contact },
-  ];
+  // Seção ativa (scrollspy)
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActive(entry.target.id);
+        });
+      },
+      { rootMargin: '-45% 0px -50% 0px' }
+    );
+    SECTIONS.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
+  }, []);
+
+  // Trava a rolagem com o menu aberto e fecha com Esc
+  useEffect(() => {
+    if (!isMenuOpen) return;
+    const root = document.documentElement;
+    const prev = root.style.overflow;
+    root.style.overflow = 'hidden';
+    const onKey = (e) => e.key === 'Escape' && setIsMenuOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      root.style.overflow = prev;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [isMenuOpen]);
+
+  const links = SECTIONS.map((id) => ({ id, text: t.nav[id] }));
+
+  const iconBtn =
+    'grid h-10 w-10 place-items-center rounded-full text-gray-700 transition-colors hover:bg-purple-100 hover:text-purple-700 dark:text-gray-300 dark:hover:bg-white/10 dark:hover:text-white';
 
   return (
-    <header className={`sticky top-0 z-50 w-full bg-white/80 backdrop-blur-sm dark:bg-gray-900/80 transition-all duration-300 ${
-      isScrolled ? 'shadow-md dark:shadow-black/30' : ''
-    }`}>
+    <>
+      <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4">
+        <nav
+          className={`relative mx-auto flex max-w-6xl items-center justify-between gap-3 overflow-hidden rounded-2xl px-3 py-2 transition-all duration-500 sm:px-4 ${
+            isScrolled || isMenuOpen
+              ? 'glass shadow-lg shadow-purple-900/5 dark:shadow-black/30'
+              : 'border border-transparent bg-transparent'
+          }`}
+        >
+          {/* Progresso de leitura */}
+          <span
+            className="absolute bottom-0 left-0 h-[2px] bg-gradient-to-r from-purple-500 via-fuchsia-500 to-pink-500"
+            style={{ width: `${progress}%` }}
+            aria-hidden="true"
+          />
+
+          <a href="#home" className="group px-2 py-1.5" aria-label="Beatriz Pires">
+            <span className="font-display text-xl font-bold tracking-tight text-gray-900 transition-colors group-hover:text-purple-600 dark:text-white dark:group-hover:text-purple-300">
+              Beatriz<span className="text-fuchsia-500">.</span>
+            </span>
+          </a>
+
+          {/* Links (desktop) */}
+          <ul className="hidden items-center gap-1 md:flex">
+            {links.map((link) => {
+              const isActive = active === link.id;
+              return (
+                <li key={link.id}>
+                  <a
+                    href={`#${link.id}`}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={`relative isolate rounded-full px-4 py-2 text-sm font-medium transition-colors ${
+                      isActive
+                        ? 'text-purple-700 dark:text-white'
+                        : 'text-gray-600 hover:text-purple-700 dark:text-gray-400 dark:hover:text-white'
+                    }`}
+                  >
+                    {isActive && (
+                      <span className="absolute inset-0 -z-10 rounded-full bg-purple-100 animate-scale-in dark:bg-white/10" />
+                    )}
+                    {link.text}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+
+          <div className="flex items-center gap-1">
+            <button
+              onClick={toggleLanguage}
+              className={`${iconBtn} w-auto px-3 font-mono text-xs font-bold uppercase`}
+              aria-label={t.nav.toggleLanguage}
+              title={t.nav.toggleLanguage}
+            >
+              {language === 'pt' ? 'EN' : 'PT'}
+            </button>
+            <button onClick={toggleTheme} className={iconBtn} aria-label={t.nav.toggleTheme} title={t.nav.toggleTheme}>
+              <span key={theme} className="animate-scale-in">
+                {theme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+              </span>
+            </button>
+            <button
+              onClick={() => setIsMenuOpen((o) => !o)}
+              className={`${iconBtn} md:hidden`}
+              aria-label={t.nav.menu}
+              aria-expanded={isMenuOpen}
+              aria-controls="mobile-menu"
+            >
+              {isMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+            </button>
+          </div>
+        </nav>
+      </header>
+
+      {/* Menu mobile em tela cheia */}
       <div
-        className="absolute top-0 left-0 h-0.5 bg-gradient-to-r from-purple-500 via-pink-500 to-purple-500 transition-[width] duration-150 ease-out"
-        style={{ width: `${scrollProgress}%` }}
-      />
-      <nav className="container mx-auto px-6 py-4 flex justify-between items-center">
-        <a href="#home" className="text-2xl font-bold text-purple-600 dark:text-purple-400">
-          Beatriz
-        </a>
-
-        <div className="hidden md:flex space-x-6 items-center">
-          {navLinks.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className="text-gray-700 dark:text-gray-300 hover:text-purple-600 dark:hover:text-purple-400 font-medium transition-colors"
+        id="mobile-menu"
+        className={`fixed inset-0 z-40 md:hidden ${isMenuOpen ? 'pointer-events-auto' : 'pointer-events-none'}`}
+        aria-hidden={!isMenuOpen}
+      >
+        <div
+          className={`absolute inset-0 bg-[#faf7ff]/90 backdrop-blur-2xl transition-opacity duration-500 dark:bg-ink-900/90 ${
+            isMenuOpen ? 'opacity-100' : 'opacity-0'
+          }`}
+          onClick={() => setIsMenuOpen(false)}
+        />
+        <ul className="relative flex h-full flex-col justify-center gap-2 px-8">
+          {links.map((link, i) => (
+            <li
+              key={link.id}
+              className={`transition-all duration-500 ${
+                isMenuOpen ? 'translate-x-0 opacity-100' : '-translate-x-8 opacity-0'
+              }`}
+              style={{ transitionDelay: isMenuOpen ? `${80 + i * 60}ms` : '0ms' }}
             >
-              {link.text}
-            </a>
+              <a
+                href={`#${link.id}`}
+                tabIndex={isMenuOpen ? 0 : -1}
+                onClick={() => setIsMenuOpen(false)}
+                className="group flex items-baseline gap-4 py-2"
+              >
+                <span className="font-mono text-sm text-fuchsia-500">0{i + 1}</span>
+                <span
+                  className={`font-display text-4xl font-bold tracking-tight transition-colors ${
+                    active === link.id ? 'text-gradient' : 'text-gray-900 group-hover:text-purple-600 dark:text-white'
+                  }`}
+                >
+                  {link.text}
+                </span>
+              </a>
+            </li>
           ))}
-        </div>
-
-        <div className="hidden md:flex items-center space-x-4">
-          <button
-            onClick={toggleTheme}
-            className="p-2 rounded-full text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
-            aria-label="Toggle theme"
-          >
-            {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
-          </button>
-          <button
-            onClick={toggleLanguage}
-            className="p-2 rounded-full text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors flex items-center"
-            aria-label="Toggle language"
-          >
-            <Globe className="w-5 h-5" />
-            <span className="ml-1 text-sm font-semibold uppercase">{language === 'pt' ? 'en' : 'pt'}</span>
-          </button>
-        </div>
-
-        <div className="md:hidden flex items-center space-x-2">
-          <button
-            onClick={toggleTheme}
-            className="p-2 rounded-full text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
-            aria-label="Toggle theme"
-          >
-            {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
-          </button>
-          <button
-            onClick={toggleLanguage}
-            className="p-2 rounded-full text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
-            aria-label="Toggle language"
-          >
-            <Globe className="w-5 h-5" />
-          </button>
-          <button
-            onClick={() => setIsMenuOpen(!isMenuOpen)}
-            className="p-2 rounded-md text-gray-700 dark:text-gray-300"
-            aria-label="Toggle menu"
-          >
-            {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-          </button>
-        </div>
-      </nav>
-
-      {isMenuOpen && (
-        <div className="md:hidden px-6 pb-4 space-y-2 absolute w-full bg-white/95 dark:bg-gray-900/95 shadow-lg backdrop-blur-sm">
-          {navLinks.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              onClick={() => setIsMenuOpen(false)}
-              className="block py-2 text-gray-700 dark:text-gray-300 hover:text-purple-600 dark:hover:text-purple-400 font-medium transition-colors"
-            >
-              {link.text}
-            </a>
-          ))}
-        </div>
-      )}
-    </header>
+        </ul>
+      </div>
+    </>
   );
 }
