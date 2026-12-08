@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Sun, Moon, Menu, X } from 'lucide-react';
 import { useSettings } from '../context/SettingsContext';
 
@@ -7,7 +7,7 @@ const SECTIONS = ['home', 'about', 'skills', 'projects', 'contact'];
 export default function Header() {
   const { theme, toggleTheme, language, toggleLanguage, t } = useSettings();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [progress, setProgress] = useState(0);
+  const progressRef = useRef(null);
   const [isScrolled, setIsScrolled] = useState(false);
   const [active, setActive] = useState('home');
 
@@ -20,7 +20,10 @@ export default function Header() {
       requestAnimationFrame(() => {
         const y = window.scrollY;
         const max = document.documentElement.scrollHeight - window.innerHeight;
-        setProgress(max > 0 ? (y / max) * 100 : 0);
+        // Atualiza a barra direto no DOM (sem re-renderizar o header a cada frame)
+        if (progressRef.current) {
+          progressRef.current.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
+        }
         setIsScrolled(y > 20);
         ticking = false;
       });
@@ -78,8 +81,9 @@ export default function Header() {
         >
           {/* Progresso de leitura */}
           <span
-            className="absolute bottom-0 left-0 h-[2px] bg-gradient-to-r from-purple-500 via-fuchsia-500 to-pink-500"
-            style={{ width: `${progress}%` }}
+            ref={progressRef}
+            className="absolute bottom-0 left-0 h-[2px] w-full origin-left bg-gradient-to-r from-purple-500 via-fuchsia-500 to-pink-500"
+            style={{ transform: 'scaleX(0)' }}
             aria-hidden="true"
           />
 

@@ -107,7 +107,7 @@ function CodeCard({ language }) {
         style={{ transform: 'rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg))' }}
       >
         <div className="conic-border rounded-2xl">
-          <div className="overflow-hidden rounded-2xl bg-[#120b22]/95 shadow-2xl shadow-fuchsia-900/30 backdrop-blur-xl">
+          <div className="overflow-hidden rounded-2xl bg-[#120b22] shadow-2xl shadow-fuchsia-900/30">
             <div className="flex items-center gap-2 border-b border-white/10 px-4 py-3">
               <span className="h-3 w-3 rounded-full bg-[#ff5f57]" />
               <span className="h-3 w-3 rounded-full bg-[#febc2e]" />

@@ -36,16 +36,21 @@ export default function Background() {
   }, []);
 
   return (
-    <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden="true">
-      {/* Aurora */}
-      <div className="absolute -left-[10%] -top-[15%] h-[55vmax] w-[55vmax] rounded-full bg-purple-400/30 blur-[110px] animate-aurora dark:bg-purple-700/25" />
+    // Altura fixa em 100lvh: no iPhone a barra do Safari aparece/some ao rolar,
+    // e com inset-0 o fundo (e o canvas) seria redimensionado o tempo todo.
+    <div className="pointer-events-none fixed left-0 top-0 -z-10 h-[100lvh] w-full overflow-hidden" aria-hidden="true">
+      {/* Aurora: gradientes radiais em vez de filter: blur (bem mais leve no celular) */}
       <div
-        className="absolute -right-[15%] top-[20%] h-[50vmax] w-[50vmax] rounded-full bg-pink-300/30 blur-[120px] animate-aurora dark:bg-pink-600/15"
-        style={{ animationDelay: '-6s', animationDuration: '22s' }}
+        className="absolute -left-[20%] -top-[25%] h-[75vmax] w-[75vmax] rounded-full animate-aurora will-change-transform"
+        style={{ background: 'radial-gradient(closest-side, rgb(var(--aurora-1)), transparent)' }}
       />
       <div
-        className="absolute -bottom-[25%] left-[20%] h-[45vmax] w-[45vmax] rounded-full bg-fuchsia-300/25 blur-[120px] animate-aurora dark:bg-fuchsia-700/15"
-        style={{ animationDelay: '-12s', animationDuration: '26s' }}
+        className="absolute -right-[25%] top-[10%] h-[70vmax] w-[70vmax] rounded-full animate-aurora will-change-transform"
+        style={{ background: 'radial-gradient(closest-side, rgb(var(--aurora-2)), transparent)', animationDelay: '-6s', animationDuration: '22s' }}
+      />
+      <div
+        className="absolute -bottom-[35%] left-[10%] h-[65vmax] w-[65vmax] rounded-full animate-aurora will-change-transform"
+        style={{ background: 'radial-gradient(closest-side, rgb(var(--aurora-3)), transparent)', animationDelay: '-12s', animationDuration: '26s' }}
       />
 
       {/* Grade */}
@@ -65,7 +70,7 @@ export default function Background() {
       />
 
       {/* Ruído para textura */}
-      <svg className="absolute inset-0 h-full w-full opacity-[0.035] mix-blend-overlay dark:opacity-[0.06]">
+      <svg className="fx-noise absolute inset-0 h-full w-full opacity-[0.035] mix-blend-overlay dark:opacity-[0.06]">
         <filter id="noise">
           <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch" />
         </filter>

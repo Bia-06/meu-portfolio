@@ -27,8 +27,8 @@ export default function ProjectMedia({ project, language, compact = false, inter
       />
       {/* Orbe */}
       <div
-        className="absolute -right-16 -top-16 -z-10 h-56 w-56 rounded-full blur-3xl transition-transform duration-700 group-hover/media:scale-125"
-        style={{ background: `${accent}55` }}
+        className="absolute -right-24 -top-24 -z-10 h-72 w-72 rounded-full transition-transform duration-700 group-hover/media:scale-125"
+        style={{ background: `radial-gradient(closest-side, ${accent}55, transparent)` }}
       />
 
       {media.kind === 'browser' && (

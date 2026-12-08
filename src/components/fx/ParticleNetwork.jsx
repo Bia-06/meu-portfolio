@@ -29,7 +29,7 @@ export default function ParticleNetwork({
     let particles = [];
     let frameId = null;
     let running = true;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, isSmall ? 1.5 : 2);
     const mouse = { x: null, y: null };
     const limit = isSmall ? Math.round(maxParticles * 0.45) : maxParticles;
     const linkDist = isSmall ? linkDistance * 0.8 : linkDistance;
@@ -47,12 +47,12 @@ export default function ParticleNetwork({
       const newW = container.clientWidth;
       const newH = container.clientHeight;
       if (newW === width && Math.abs(newH - height) < 120 && particles.length) {
-        // Mudança pequena de altura (barra do navegador no celular): só ajusta o canvas
-        height = newH;
-      } else {
-        width = newW;
-        height = newH;
+        // Mudança pequena de altura (barra do navegador no celular): ignora,
+        // recriar o canvas aqui causava travadas durante a rolagem
+        return;
       }
+      width = newW;
+      height = newH;
       canvas.width = width * dpr;
       canvas.height = height * dpr;
       canvas.style.width = `${width}px`;
@@ -123,12 +123,18 @@ export default function ParticleNetwork({
       }
     };
 
-    const loop = () => {
+    // No celular desenha a ~30fps: o movimento é lento, ninguém percebe a diferença
+    const frameGap = isSmall ? 1000 / 30 : 0;
+    let last = 0;
+    const loop = (now) => {
       if (!running) {
         frameId = null;
         return;
       }
-      draw();
+      if (now - last >= frameGap) {
+        last = now;
+        draw();
+      }
       frameId = requestAnimationFrame(loop);
     };
 
