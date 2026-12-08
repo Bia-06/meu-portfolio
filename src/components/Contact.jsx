@@ -49,7 +49,8 @@ export default function Contact() {
   }, []);
 
   useEffect(() => {
-    if (status !== 'success' && status !== 'error') return;
+    // O erro fica visível (tem o link de e-mail); só o sucesso some sozinho
+    if (status !== 'success') return;
     const id = setTimeout(() => setStatus('idle'), 6000);
     return () => clearTimeout(id);
   }, [status]);
@@ -198,7 +199,16 @@ export default function Contact() {
                 )}
                 {status === 'error' && (
                   <p className="flex animate-fade-up items-center gap-2 rounded-xl bg-red-500/10 px-4 py-3 text-sm font-medium text-red-700 dark:text-red-300">
-                    <CircleAlert className="h-4 w-4 flex-shrink-0" /> {c.error}
+                    <CircleAlert className="h-4 w-4 flex-shrink-0" />
+                    <span>
+                      {c.error}{' '}
+                      <a
+                        href={`mailto:${EMAIL}?subject=${encodeURIComponent(`${c.mailSubject} ${form.name}`.trim())}&body=${encodeURIComponent(form.message)}`}
+                        className="font-semibold underline underline-offset-2"
+                      >
+                        {c.mailFallback}
+                      </a>
+                    </span>
                   </p>
                 )}
               </div>
